@@ -2,7 +2,7 @@ package interview.guide.common.aspect;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.redisson.Redisson;
@@ -29,15 +29,15 @@ import static org.junit.jupiter.api.Assertions.*;
  * # 启动 Redis
  * docker run -d -p 6379:6379 redis:alpine
  *
- * # 取消 @Disabled 注解后运行
+ * # 设置 RATE_LIMIT_TEST_REDIS=redis://localhost:6379 后运行
  * ./gradlew test --tests "RateLimitIntegrationTest"
  * </pre>
  */
 @DisplayName("限流功能集成测试（需要 Redis）")
-@Disabled
+@EnabledIfEnvironmentVariable(named = "RATE_LIMIT_TEST_REDIS", matches = ".+")
 class RateLimitIntegrationTest {
 
-    private static final String REDIS_ADDRESS = "redis://localhost:6379";
+    private static final String REDIS_ADDRESS = System.getenv("RATE_LIMIT_TEST_REDIS");
 
     private RedissonClient redissonClient;
     private String luaScript;

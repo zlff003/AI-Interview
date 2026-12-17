@@ -143,6 +143,26 @@ public class UnifiedEvaluationService {
             summary.overallFeedback(), summary.strengths(), summary.improvements());
     }
 
+    /** Frozen question-bank references are selected per batch and never truncated. */
+    public EvaluationReport evaluateWithReferences(ChatClient chatClient, String sessionId,
+        List<QaRecord> qaRecords, Map<Integer, String> references) {
+      List<BatchResult> batches = new ArrayList<>();
+      for (int start = 0; start < qaRecords.size(); start += evaluationBatchSize) {
+        int end = Math.min(start + evaluationBatchSize, qaRecords.size());
+        var batch = qaRecords.subList(start, end);
+        String baseline = batch.stream().map(q -> references.get(q.questionIndex()))
+            .collect(Collectors.joining("\n\n"));
+        batches.add(new BatchResult(start, end,
+            evaluateBatch(chatClient, sessionId, "", baseline, batch)));
+      }
+      var merged = mergeQuestionEvaluations(batches);
+      var summary = summarizeBatchResults(chatClient, sessionId, "", "逐题评分已使用冻结的评分依据",
+          qaRecords, merged, mergeOverallFeedback(batches), mergeListItems(batches, true),
+          mergeListItems(batches, false));
+      return buildReport(sessionId, qaRecords, merged, summary.overallFeedback(),
+          summary.strengths(), summary.improvements());
+    }
+
     private String loadPrompt(String path) throws IOException {
         Resource resource = resourceLoader.getResource(path);
         return resource.getContentAsString(StandardCharsets.UTF_8);

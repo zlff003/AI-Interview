@@ -18,6 +18,7 @@ import interview.guide.modules.interview.model.InterviewSessionEntity;
 import interview.guide.modules.interview.model.SubmitAnswerRequest;
 import interview.guide.modules.interview.model.SubmitAnswerResponse;
 import interview.guide.modules.interview.model.InterviewSessionDTO.SessionStatus;
+import interview.guide.modules.questionbank.service.QuestionBankPracticeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -39,6 +40,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class InterviewSessionService {
 
+    private final QuestionBankPracticeService questionBankPracticeService;
     private final InterviewQuestionService questionService;
     private final AnswerEvaluationService evaluationService;
     private final InterviewPersistenceService persistenceService;
@@ -53,6 +55,25 @@ public class InterviewSessionService {
      * 前端应该先调用 findUnfinishedSession 检查，或者使用 forceCreate 参数强制创建
      */
     public InterviewSessionDTO createSession(CreateInterviewRequest request) {
+        if ("QUESTION_BANK".equals(request.questionSource())) {
+            if (request.resumeId() != null || request.resumeText() != null) {
+                throw new BusinessException(ErrorCode.BAD_REQUEST, "题库专项练习不关联简历");
+            }
+            String id = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+            var questions = questionBankPracticeService.create(id, request);
+            // The transactional service has committed before the cache is populated.
+            try {
+                sessionCache.saveSession(id, "", null, questions, 0, SessionStatus.CREATED);
+            } catch (Exception e) {
+                log.warn("Practice cache save failed: sessionId={}", id, e);
+            }
+            return new InterviewSessionDTO(id, "", questions.size(), 0,
+                questions, SessionStatus.CREATED);
+        }
+        if (request.questionSource() != null && !"AI".equals(request.questionSource())) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "无效题目来源");
+        }
+
         // 如果指定了resumeId且未强制创建，检查是否有未完成的会话
         if (request.resumeId() != null && !Boolean.TRUE.equals(request.forceCreate())) {
             Optional<InterviewSessionDTO> unfinishedOpt = findUnfinishedSession(request.resumeId());

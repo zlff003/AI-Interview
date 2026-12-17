@@ -1,0 +1,429 @@
+{
+  "version": "2.0",
+  "description": "RAG 检索离线评测集：16 个技术知识片段、60 条人工标注查询",
+  "documents": [
+    {
+      "id": "java-hashmap-1",
+      "topic": "java",
+      "text": "Java HashMap 在桶冲突严重时会把链表转换为红黑树，树化阈值是 8，数组容量至少为 64。"
+    },
+    {
+      "id": "java-hashmap-2",
+      "topic": "java",
+      "text": "HashMap 查询先计算哈希并定位数组桶，再遍历链表或红黑树；它不是线程安全容器。"
+    },
+    {
+      "id": "redis-pel-1",
+      "topic": "redis",
+      "text": "Redis Stream 消费者组把已投递但未 ACK 的消息记录在 Pending Entries List，也就是 PEL。"
+    },
+    {
+      "id": "redis-pel-2",
+      "topic": "redis",
+      "text": "消费者宕机后可用 XPENDING 查找超时消息，再用 XCLAIM 将 Pending 消息转移给存活消费者处理。"
+    },
+    {
+      "id": "pgvector-hnsw-1",
+      "topic": "pgvector",
+      "text": "pgvector 的 HNSW 是近似最近邻索引，查询速度和召回率通常优于无索引的全表扫描。"
+    },
+    {
+      "id": "pgvector-hnsw-2",
+      "topic": "pgvector",
+      "text": "HNSW 的 ef_search 越大召回率通常越高，但查询延迟也会上升；m 参数影响图连接密度。"
+    },
+    {
+      "id": "spring-tx-1",
+      "topic": "spring",
+      "text": "Spring 声明式事务依赖 AOP 代理，同一个类内部直接调用事务方法不会经过代理，因此事务可能不生效。"
+    },
+    {
+      "id": "spring-tx-2",
+      "topic": "spring",
+      "text": "解决事务自调用可以拆分到另一个 Service，或通过代理对象调用；不应依赖普通的 this 方法调用。"
+    },
+    {
+      "id": "jvm-gc-1",
+      "topic": "jvm",
+      "text": "JVM G1 垃圾收集器把堆划分为多个 Region，并根据停顿时间目标选择回收集合。"
+    },
+    {
+      "id": "jvm-gc-2",
+      "topic": "jvm",
+      "text": "Stop The World 简称 STW，垃圾收集安全点期间应用线程暂停，过长停顿会影响响应延迟。"
+    },
+    {
+      "id": "react-effect-1",
+      "topic": "react",
+      "text": "React useEffect 用于同步外部系统，依赖数组决定 Effect 何时重新执行。"
+    },
+    {
+      "id": "react-effect-2",
+      "topic": "react",
+      "text": "useEffect 返回的 cleanup 函数应取消订阅、定时器或网络连接，防止资源泄漏和竞态。"
+    },
+    {
+      "id": "kafka-eos",
+      "topic": "kafka",
+      "text": "Kafka 幂等生产者配合事务可以实现分区内的 exactly-once 处理语义。"
+    },
+    {
+      "id": "postgres-mvcc",
+      "topic": "postgres",
+      "text": "PostgreSQL 使用 MVCC 保存行版本，让读写事务在多数情况下互不阻塞。"
+    },
+    {
+      "id": "kubernetes-probe",
+      "topic": "kubernetes",
+      "text": "Kubernetes readiness probe 决定 Pod 是否接收流量，liveness probe 用于判断是否需要重启。"
+    },
+    {
+      "id": "oauth-jwt",
+      "topic": "security",
+      "text": "JWT 由 Header、Payload 和 Signature 组成，签名只能验证完整性，并不等于加密。"
+    }
+  ],
+  "queries": [
+    {
+      "query": "红黑树",
+      "type": "SHORT",
+      "relevantIds": ["java-hashmap-1"]
+    },
+    {
+      "query": "树化阈值",
+      "type": "SHORT",
+      "relevantIds": ["java-hashmap-1"]
+    },
+    {
+      "query": "HashMap并发",
+      "type": "SHORT",
+      "relevantIds": ["java-hashmap-2"]
+    },
+    {
+      "query": "它什么时候会变成树？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["java-hashmap-1"],
+      "userHistory": "我们在讨论 Java HashMap 的哈希冲突。",
+      "assistantHistory": "冲突元素最初会组织成链表。"
+    },
+    {
+      "query": "这个容器为什么不适合多线程？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["java-hashmap-2"],
+      "userHistory": "我正在选择 HashMap 存储共享数据。",
+      "assistantHistory": "需要先确认它的线程安全特性。"
+    },
+    {
+      "query": "查找时走链表还是树？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["java-hashmap-1", "java-hashmap-2"],
+      "userHistory": "问题背景是 HashMap 的桶结构。",
+      "assistantHistory": "桶内结构可能随冲突数量变化。"
+    },
+    {
+      "query": "Java HashMap 在什么条件下把冲突链表转换成红黑树",
+      "type": "LONG",
+      "relevantIds": ["java-hashmap-1"]
+    },
+    {
+      "query": "HashMap 如何根据哈希定位数组桶并在桶内查找元素",
+      "type": "LONG",
+      "relevantIds": ["java-hashmap-2"]
+    },
+    {
+      "query": "为什么普通 HashMap 不能直接用于多个线程同时读写",
+      "type": "LONG",
+      "relevantIds": ["java-hashmap-2"]
+    },
+    {
+      "query": "HashMap 的链表树化阈值和最小数组容量分别是多少",
+      "type": "LONG",
+      "relevantIds": ["java-hashmap-1"]
+    },
+
+    {
+      "query": "PEL",
+      "type": "SHORT",
+      "relevantIds": ["redis-pel-1"]
+    },
+    {
+      "query": "XCLAIM",
+      "type": "SHORT",
+      "relevantIds": ["redis-pel-2"]
+    },
+    {
+      "query": "消息认领",
+      "type": "SHORT",
+      "relevantIds": ["redis-pel-2"]
+    },
+    {
+      "query": "它怎么记录没确认的消息？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["redis-pel-1"],
+      "userHistory": "我们刚才在讨论 Redis Stream 消费者组。",
+      "assistantHistory": "消息需要由消费者显式 ACK。"
+    },
+    {
+      "query": "消费者挂了以后谁来接手？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["redis-pel-2"],
+      "userHistory": "场景是 Redis Stream 消费者处理到一半宕机。",
+      "assistantHistory": "未确认消息还保留在 Pending 列表中。"
+    },
+    {
+      "query": "这两个命令分别做什么？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["redis-pel-2"],
+      "userHistory": "我看到 XPENDING 和 XCLAIM 两个 Redis 命令。",
+      "assistantHistory": "它们用于处理消费者组的超时消息。"
+    },
+    {
+      "query": "Redis Stream 消费者组如何保存已经投递但尚未确认的消息",
+      "type": "LONG",
+      "relevantIds": ["redis-pel-1"]
+    },
+    {
+      "query": "Redis Stream 消费者宕机后如何恢复 Pending 消息",
+      "type": "LONG",
+      "relevantIds": ["redis-pel-2"]
+    },
+    {
+      "query": "如何使用 XPENDING 找到超时消息并通过 XCLAIM 重新分配",
+      "type": "LONG",
+      "relevantIds": ["redis-pel-2"]
+    },
+    {
+      "query": "Redis Stream 的 PEL、ACK 和消息重新认领是什么关系",
+      "type": "LONG",
+      "relevantIds": ["redis-pel-1", "redis-pel-2"]
+    },
+
+    {
+      "query": "HNSW",
+      "type": "SHORT",
+      "relevantIds": ["pgvector-hnsw-1"]
+    },
+    {
+      "query": "ef_search",
+      "type": "SHORT",
+      "relevantIds": ["pgvector-hnsw-2"]
+    },
+    {
+      "query": "近邻索引",
+      "type": "SHORT",
+      "relevantIds": ["pgvector-hnsw-1"]
+    },
+    {
+      "query": "这个索引为什么更快？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["pgvector-hnsw-1"],
+      "userHistory": "我在 pgvector 中创建了 HNSW 索引。",
+      "assistantHistory": "它用于近似最近邻向量检索。"
+    },
+    {
+      "query": "这个参数调大会怎样？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["pgvector-hnsw-2"],
+      "userHistory": "正在调 pgvector HNSW 的 ef_search 参数。",
+      "assistantHistory": "该参数会影响搜索范围。"
+    },
+    {
+      "query": "那 m 控制的是什么？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["pgvector-hnsw-2"],
+      "userHistory": "前面讨论了 HNSW 的索引参数。",
+      "assistantHistory": "ef_search 用于查询阶段的召回和延迟权衡。"
+    },
+    {
+      "query": "pgvector 的 HNSW 索引如何加速近似最近邻搜索",
+      "type": "LONG",
+      "relevantIds": ["pgvector-hnsw-1"]
+    },
+    {
+      "query": "HNSW 的 ef_search 增大后对召回率和查询延迟有什么影响",
+      "type": "LONG",
+      "relevantIds": ["pgvector-hnsw-2"]
+    },
+    {
+      "query": "pgvector 使用 HNSW 相比不建索引进行全表扫描有什么优势",
+      "type": "LONG",
+      "relevantIds": ["pgvector-hnsw-1"]
+    },
+    {
+      "query": "如何通过 ef_search 和 m 参数权衡 HNSW 的召回率、延迟与连接密度",
+      "type": "LONG",
+      "relevantIds": ["pgvector-hnsw-2"]
+    },
+
+    {
+      "query": "事务失效",
+      "type": "SHORT",
+      "relevantIds": ["spring-tx-1"]
+    },
+    {
+      "query": "自调用",
+      "type": "SHORT",
+      "relevantIds": ["spring-tx-1", "spring-tx-2"]
+    },
+    {
+      "query": "AOP代理",
+      "type": "SHORT",
+      "relevantIds": ["spring-tx-1"]
+    },
+    {
+      "query": "为什么这样调用没有事务？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["spring-tx-1"],
+      "userHistory": "我在同一个 Spring Service 中用 this 调用了 Transactional 方法。",
+      "assistantHistory": "声明式事务由 AOP 代理创建边界。"
+    },
+    {
+      "query": "应该怎么拆？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["spring-tx-2"],
+      "userHistory": "Spring 事务自调用绕过了代理。",
+      "assistantHistory": "可以通过调整类之间的职责解决。"
+    },
+    {
+      "query": "换成代理对象调用可以吗？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["spring-tx-2"],
+      "userHistory": "正在修复 Spring Transactional 同类调用不生效。",
+      "assistantHistory": "关键是让调用经过 Spring 代理。"
+    },
+    {
+      "query": "Spring Transactional 为什么在同一个类内部调用时可能不生效",
+      "type": "LONG",
+      "relevantIds": ["spring-tx-1"]
+    },
+    {
+      "query": "Spring 声明式事务与 AOP 代理之间是什么关系",
+      "type": "LONG",
+      "relevantIds": ["spring-tx-1"]
+    },
+    {
+      "query": "如何通过拆分 Service 解决事务方法自调用绕过代理的问题",
+      "type": "LONG",
+      "relevantIds": ["spring-tx-2"]
+    },
+    {
+      "query": "使用 this 调用事务方法失败时有哪些可行的重构方案",
+      "type": "LONG",
+      "relevantIds": ["spring-tx-1", "spring-tx-2"]
+    },
+
+    {
+      "query": "STW",
+      "type": "SHORT",
+      "relevantIds": ["jvm-gc-2"]
+    },
+    {
+      "query": "Region",
+      "type": "SHORT",
+      "relevantIds": ["jvm-gc-1"]
+    },
+    {
+      "query": "停顿目标",
+      "type": "SHORT",
+      "relevantIds": ["jvm-gc-1"]
+    },
+    {
+      "query": "它为什么要分成很多块？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["jvm-gc-1"],
+      "userHistory": "我们讨论的是 JVM 的 G1 垃圾收集器。",
+      "assistantHistory": "G1 不把堆只看成连续的年轻代和老年代。"
+    },
+    {
+      "query": "这个暂停会影响什么？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["jvm-gc-2"],
+      "userHistory": "应用在垃圾收集安全点发生了 STW。",
+      "assistantHistory": "这段时间应用线程无法继续执行。"
+    },
+    {
+      "query": "它怎么决定这次回收哪些区域？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["jvm-gc-1"],
+      "userHistory": "正在分析 G1 的 Mixed GC 行为。",
+      "assistantHistory": "G1 会维护多个 Region。"
+    },
+    {
+      "query": "JVM G1 如何通过 Region 和停顿时间目标选择回收集合",
+      "type": "LONG",
+      "relevantIds": ["jvm-gc-1"]
+    },
+    {
+      "query": "Stop The World 为什么会增加 Java 应用的响应延迟",
+      "type": "LONG",
+      "relevantIds": ["jvm-gc-2"]
+    },
+    {
+      "query": "G1 垃圾收集器的 Region 化堆布局有什么特点",
+      "type": "LONG",
+      "relevantIds": ["jvm-gc-1"]
+    },
+    {
+      "query": "垃圾收集安全点期间应用线程暂停会造成哪些性能影响",
+      "type": "LONG",
+      "relevantIds": ["jvm-gc-2"]
+    },
+
+    {
+      "query": "副作用",
+      "type": "SHORT",
+      "relevantIds": ["react-effect-1"]
+    },
+    {
+      "query": "清理函数",
+      "type": "SHORT",
+      "relevantIds": ["react-effect-2"]
+    },
+    {
+      "query": "依赖数组",
+      "type": "SHORT",
+      "relevantIds": ["react-effect-1"]
+    },
+    {
+      "query": "它什么时候重新执行？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["react-effect-1"],
+      "userHistory": "我在 React 组件中使用 useEffect。",
+      "assistantHistory": "Effect 可以与外部系统同步。"
+    },
+    {
+      "query": "卸载时怎么取消？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["react-effect-2"],
+      "userHistory": "useEffect 中创建了一个事件订阅。",
+      "assistantHistory": "组件卸载后不能继续保留无效订阅。"
+    },
+    {
+      "query": "为什么会出现竞态？",
+      "type": "CONTEXTUAL",
+      "relevantIds": ["react-effect-2"],
+      "userHistory": "React Effect 发起网络请求后组件状态发生变化。",
+      "assistantHistory": "旧请求或连接可能在新的 Effect 之后完成。"
+    },
+    {
+      "query": "React useEffect 的依赖数组如何决定副作用重新执行的时机",
+      "type": "LONG",
+      "relevantIds": ["react-effect-1"]
+    },
+    {
+      "query": "useEffect cleanup 函数应该如何取消订阅和定时器",
+      "type": "LONG",
+      "relevantIds": ["react-effect-2"]
+    },
+    {
+      "query": "React 组件卸载时为什么需要清理网络连接和外部资源",
+      "type": "LONG",
+      "relevantIds": ["react-effect-2"]
+    },
+    {
+      "query": "如何使用依赖数组和 cleanup 避免 useEffect 资源泄漏与竞态",
+      "type": "LONG",
+      "relevantIds": ["react-effect-1", "react-effect-2"]
+    }
+  ]
+}

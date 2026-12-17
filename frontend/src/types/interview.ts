@@ -22,7 +22,9 @@ export interface InterviewQuestion {
 }
 
 export interface CreateInterviewRequest {
-  resumeText: string;
+  resumeText?: string;
+  questionSource?: 'AI' | 'QUESTION_BANK';
+  topicId?: number;
   questionCount: number;
   resumeId?: number;
   forceCreate?: boolean;

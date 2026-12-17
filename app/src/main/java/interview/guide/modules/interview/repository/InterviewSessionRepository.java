@@ -67,10 +67,17 @@ public interface InterviewSessionRepository extends JpaRepository<InterviewSessi
     /**
      * 根据 skillId 查找最近的面试记录（用于通用模式历史题去重）
      */
+    @Query("select s from InterviewSessionEntity s where s.skillId = :skillId "
+        + "and (s.questionSource is null or s.questionSource = 'AI') "
+        + "order by s.createdAt desc limit 10")
     List<InterviewSessionEntity> findTop10BySkillIdOrderByCreatedAtDesc(String skillId);
 
     /**
      * 根据 resumeId + skillId 查找最近的面试记录（精确匹配）
      */
+    @Query("select s from InterviewSessionEntity s where s.skillId = :skillId "
+        + "and s.resumeId = :resumeId "
+        + "and (s.questionSource is null or s.questionSource = 'AI') "
+        + "order by s.createdAt desc limit 10")
     List<InterviewSessionEntity> findTop10ByResumeIdAndSkillIdOrderByCreatedAtDesc(Long resumeId, String skillId);
 }

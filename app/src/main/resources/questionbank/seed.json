@@ -1,0 +1,334 @@
+{
+  "topics": [
+    {
+      "code": "java",
+      "name": "Java",
+      "parentCode": null,
+      "sortOrder": 0
+    },
+    {
+      "code": "java-concurrency",
+      "name": "并发与线程安全",
+      "parentCode": "java",
+      "sortOrder": 1
+    },
+    {
+      "code": "mysql",
+      "name": "MySQL",
+      "parentCode": null,
+      "sortOrder": 10
+    },
+    {
+      "code": "mysql-index",
+      "name": "索引与查询优化",
+      "parentCode": "mysql",
+      "sortOrder": 11
+    },
+    {
+      "code": "redis",
+      "name": "Redis",
+      "parentCode": null,
+      "sortOrder": 20
+    },
+    {
+      "code": "redis-consistency",
+      "name": "缓存一致性",
+      "parentCode": "redis",
+      "sortOrder": 21
+    },
+    {
+      "code": "spring",
+      "name": "Spring",
+      "parentCode": null,
+      "sortOrder": 30
+    },
+    {
+      "code": "spring-transaction",
+      "name": "事务与代理",
+      "parentCode": "spring",
+      "sortOrder": 31
+    }
+  ],
+  "questions": [
+    {
+      "code": "java-concurrency-001",
+      "question": "volatile 能保证哪些并发语义？为什么 count++ 仍不安全？",
+      "referenceAnswer": "volatile 提供可见性并约束重排序，但 count++ 包含读取、计算和写入多个步骤，并非原子操作。计数可使用 AtomicInteger 或锁；LongAdder 更适合高竞争统计，但 sum 不是原子快照。",
+      "scoringPoints": "可见性；有序性；复合操作原子性；适用的替代方案",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "java-concurrency"
+      ]
+    },
+    {
+      "code": "java-concurrency-002",
+      "question": "synchronized 与 ReentrantLock 的主要区别是什么？",
+      "referenceAnswer": "两者都提供互斥和可见性且可重入。synchronized 自动释放监视器；ReentrantLock 需在 finally 解锁，支持可中断获取、超时尝试和多个 Condition，可选择公平策略。",
+      "scoringPoints": "互斥与可见性；锁释放；中断与超时；条件队列",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "java-concurrency"
+      ]
+    },
+    {
+      "code": "java-concurrency-003",
+      "question": "线程池的核心线程、队列和最大线程数如何协作？",
+      "referenceAnswer": "通常先创建核心线程，核心数满后入队，队列满后扩容到最大线程数，再触发拒绝策略。应使用有界队列，结合任务耗时和下游容量配置；监控排队时间和拒绝数量。",
+      "scoringPoints": "提交路径；有界队列；拒绝策略；容量与监控",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "java-concurrency"
+      ]
+    },
+    {
+      "code": "java-concurrency-004",
+      "question": "如何定位和避免 Java 死锁？",
+      "referenceAnswer": "死锁涉及互斥、持有并等待、不可抢占和循环等待。通过线程转储或 ThreadMXBean 查找锁等待环。统一锁顺序、缩小临界区或使用带超时的锁能降低风险。",
+      "scoringPoints": "必要条件；线程转储；锁顺序；超时处理",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "java-concurrency"
+      ]
+    },
+    {
+      "code": "java-concurrency-005",
+      "question": "虚拟线程适合什么任务？是否可以无限并发访问数据库？",
+      "referenceAnswer": "虚拟线程适合大量阻塞 I/O 任务，降低平台线程占用，并不提升 CPU 计算吞吐。数据库连接和外部服务容量仍有限，需要信号量、连接池或限流控制在途请求。",
+      "scoringPoints": "I/O 场景；CPU 限制；下游容量；并发控制",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "java-concurrency"
+      ]
+    },
+    {
+      "code": "mysql-index-001",
+      "question": "联合索引 (a,b,c) 的最左前缀原则是什么？",
+      "referenceAnswer": "B+ 树按组合键顺序排列，以 a 开头的条件通常能有效定位范围。范围条件之后的列未必继续缩小扫描边界，但仍可能用于索引条件下推或覆盖查询，应结合执行计划验证。",
+      "scoringPoints": "排序结构；左前缀；范围查询；执行计划",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "mysql-index"
+      ]
+    },
+    {
+      "code": "mysql-index-002",
+      "question": "覆盖索引为什么能减少回表？",
+      "referenceAnswer": "InnoDB 二级索引叶节点保存索引列及主键。查询所需列全部位于该索引时，无需再按主键访问聚簇索引获取其他列，从而减少随机访问；过宽索引会增加写入和存储成本。",
+      "scoringPoints": "二级索引；主键；覆盖列；写放大",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "mysql-index"
+      ]
+    },
+    {
+      "code": "mysql-index-003",
+      "question": "为什么深分页会变慢？如何优化？",
+      "referenceAnswer": "OFFSET 越大，通常越多记录需要扫描后丢弃。可用基于唯一稳定排序键的游标分页，例如时间加 ID；也可先覆盖索引定位 ID 再取详情。游标分页不适合随意跳到任意页。",
+      "scoringPoints": "扫描丢弃；稳定排序；游标分页；适用限制",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "mysql-index"
+      ]
+    },
+    {
+      "code": "mysql-index-004",
+      "question": "如何用 EXPLAIN 分析慢 SQL？",
+      "referenceAnswer": "检查访问方式、选用索引、估计扫描行数和额外排序。结合实际执行耗时、数据分布与统计信息判断瓶颈。避免仅凭是否使用索引判断快慢，低选择性查询全表扫描可能更合理。",
+      "scoringPoints": "访问路径；行数；排序；实际测量",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "mysql-index"
+      ]
+    },
+    {
+      "code": "mysql-index-005",
+      "question": "索引越多越好吗？",
+      "referenceAnswer": "索引加快部分读取，但插入、删除和索引列更新都需要维护索引，占用磁盘和缓存。根据真实查询组合、选择性与写读比选择索引，删除冗余索引前检查业务访问和执行计划。",
+      "scoringPoints": "读取收益；写维护；空间；工作负载",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "mysql-index"
+      ]
+    },
+    {
+      "code": "redis-consistency-001",
+      "question": "更新数据库与删除缓存应该按什么顺序执行？",
+      "referenceAnswer": "通常先提交数据库事务，再删除缓存。若提交前删除，其他请求可能回填旧数据；若先更新缓存再写库，写库失败会导致不一致。提交后删除仍存在并发旧读回填窗口，需 TTL 兜底，严格一致性需更强协调。",
+      "scoringPoints": "提交后失效；回滚；并发回填窗口；最终一致性",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "redis-consistency"
+      ]
+    },
+    {
+      "code": "redis-consistency-002",
+      "question": "短 TTL 空值缓存如何缓解缓存穿透？",
+      "referenceAnswer": "对不存在或不可公开的资源缓存显式空值标记，后续请求在短 TTL 内不再查库。标记应区别于键不存在，发布或新增时主动失效；不同随机 ID 的攻击仍需限流或其他防护。",
+      "scoringPoints": "显式空值；短 TTL；发布失效；随机 ID 限制",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "redis-consistency"
+      ]
+    },
+    {
+      "code": "redis-consistency-003",
+      "question": "为什么给缓存过期时间增加随机偏移？",
+      "referenceAnswer": "同批写入且 TTL 相同会让大量键集中失效。增加有界随机偏移可分散回源时间，但不能解决单个热点键失效后的并发回源；后者可考虑互斥加载或逻辑过期。",
+      "scoringPoints": "集中失效；随机偏移；热点区别；回源保护",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "redis-consistency"
+      ]
+    },
+    {
+      "code": "redis-consistency-004",
+      "question": "数据库提交后删缓存失败应如何处理？",
+      "referenceAnswer": "数据库已提交不能假装整体回滚。记录键和异常，用有限 TTL 限制旧值生存时间；要求更强时可使用可靠事件或 outbox 重试删除，并监控积压。业务需明确最终一致性的窗口。",
+      "scoringPoints": "提交不可逆；日志；TTL；可靠重试",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "redis-consistency"
+      ]
+    },
+    {
+      "code": "redis-consistency-005",
+      "question": "删缓存成功后为什么仍可能读到旧值？",
+      "referenceAnswer": "读请求先从数据库读到旧版本，写请求随后提交并删除缓存，读请求最后才回填旧值。TTL 可以限制旧值驻留时间但不消除窗口。版本校验、协调加载或适当隔离策略需结合一致性要求设计。",
+      "scoringPoints": "并发时间线；旧值回填；TTL 边界；版本协调",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "redis-consistency"
+      ]
+    },
+    {
+      "code": "spring-transaction-001",
+      "question": "为什么同类内部调用 @Transactional 方法可能不生效？",
+      "referenceAnswer": "Spring 常见事务管理依赖代理拦截。this 内部调用绕过代理，目标方法上的事务配置不会单独应用。可拆到独立 Service 由外部代理调用，或使用 TransactionTemplate 明确事务边界。",
+      "scoringPoints": "代理拦截；内部调用；服务拆分；编程式事务",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "spring-transaction"
+      ]
+    },
+    {
+      "code": "spring-transaction-002",
+      "question": "为什么不应在数据库事务中调用大模型或上传文件？",
+      "referenceAnswer": "外部调用耗时且不可由数据库原子回滚，长时间占用连接和锁，增加超时风险。先完成外部工作，再用短事务保存结果；涉及可靠异步协作时可采用 outbox 等模式。",
+      "scoringPoints": "资源占用；回滚边界；短事务；可靠协作",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "spring-transaction"
+      ]
+    },
+    {
+      "code": "spring-transaction-003",
+      "question": "AFTER_COMMIT 事件适合做什么？有哪些限制？",
+      "referenceAnswer": "适合提交后缓存失效等动作，回滚不会触发。默认没有事务时不执行；提交后监听失败不能撤销已提交的数据。进程崩溃可能丢事件，可靠交付需要持久化事件机制。",
+      "scoringPoints": "提交后；回滚不触发；无事务；可靠性限制",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "spring-transaction"
+      ]
+    },
+    {
+      "code": "spring-transaction-004",
+      "question": "REQUIRED 和 REQUIRES_NEW 的区别是什么？",
+      "referenceAnswer": "REQUIRED 加入已有事务或新建事务。REQUIRES_NEW 挂起外层并开启独立事务，内层提交不会随外层回滚，但可能额外占用连接并造成锁等待，需要谨慎设计。",
+      "scoringPoints": "事务参与；独立提交；连接消耗；锁等待",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "spring-transaction"
+      ]
+    },
+    {
+      "code": "spring-transaction-005",
+      "question": "如何验证事务回滚和缓存失效的顺序？",
+      "referenceAnswer": "集成测试通过真实事务管理器调用写服务，提交后断言缓存删除；强制回滚后断言原数据和缓存保留。避免只直接调用监听方法冒充提交事件验证，并覆盖空值缓存发布失效场景。",
+      "scoringPoints": "真实事务；提交；回滚；空值失效",
+      "difficulty": "mid",
+      "status": "PUBLISHED",
+      "roles": [
+        "java-backend"
+      ],
+      "topics": [
+        "spring-transaction"
+      ]
+    }
+  ]
+}

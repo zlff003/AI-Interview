@@ -1,6 +1,6 @@
 <div align="center">
 
-**智能 AI 面试官平台** - 基于大语言模型的简历分析、模拟面试和 RAG 知识库系统
+**智能 AI 面试官平台** - 基于大语言模型的简历分析、专项练习、模拟面试和 RAG 知识库系统
 
 [![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0-green?logo=springboot)](https://spring.io/projects/spring-boot)
@@ -14,7 +14,9 @@
 
 ## 项目介绍
 
-AI Interview Platform 是一个集成了简历分析、模拟面试（文字 + 语音）、面试安排、知识库管理和多模型配置的智能面试辅助平台。系统利用大语言模型（LLM）、向量数据库、Redis Stream 异步任务和实时语音技术，为求职者、HR 和培训机构提供智能化的简历评估、面试练习、知识库问答和面试日程管理能力。
+AI Interview Platform 是一个集成了简历分析、岗位题库与专项练习、模拟面试（文字 + 语音）、面试安排、知识库管理和多模型配置的智能面试辅助平台。系统利用大语言模型（LLM）、向量数据库、Redis Stream 异步任务和实时语音技术，为求职者、HR 和培训机构提供智能化的简历评估、面试练习、知识库问答和面试日程管理能力。
+
+专项练习从结构化题库中按岗位、知识点和难度组卷，适合针对薄弱知识点进行训练；个性化模拟面试通过 Skill、简历和岗位信息生成问题，两种模式共用答题和评估流程。
 
 ## 技术栈
 
@@ -72,6 +74,17 @@ AI Interview Platform 是一个集成了简历分析、模拟面试（文字 + �
 - **报告一键导出**：支持异步生成并导出详细的 PDF 模拟面试评估报告。
 - **面试中心入口**：面试中心页整合文字面试和语音面试入口，支持继续面试和重新面试。
 
+### 岗位题库与专项练习模块
+
+- **结构化题库**：PostgreSQL 保存题目与知识点，通过岗位关联和知识点关联支持一题多用，提供组合筛选与分页。
+- **专项组卷**：从符合条件的已发布题目中随机抽取 3～20 道题，单场不重复；题量不足时返回提示，不混入其他分类。
+- **练习快照**：创建时在同一事务内保存会话、题干和评分依据，提交后写入会话缓存；评估与报告使用本场快照，避免题库修改影响已开始的练习。
+- **详情缓存**：采用 Cache Aside、短 TTL 空值缓存和随机 TTL；题目更新在事务提交后删除缓存，组卷仍直接查数据库。
+- **题库导入**：通过 JSON 文件按稳定 `code` 导入或更新，支持草稿、发布和下架；初始提供 Java 后端方向的 20 道中级题。
+- **前端入口**：`/question-bank` 支持筛选、查看解析、创建练习，并通过会话 ID 恢复答题。
+
+导入方式、接口、缓存边界和验证步骤见 [岗位题库与专项练习](docs/QUESTION_BANK.md)。
+
 ### 面试安排模块
 
 - **邀请解析**：规则 + AI 双引擎，支持飞书/腾讯会议/Zoom 格式，自动提取公司、岗位、时间、会议链接
@@ -98,6 +111,7 @@ AI Interview Platform 是一个集成了简历分析、模拟面试（文字 + �
 - **流式响应交互**：基于 SSE（Server-Sent Events）技术实现打字机式流式响应。
 - **智能问答对话**：支持会话管理、置顶、多知识库关联、Markdown 展示和虚拟列表渲染。
 - **知识库运维**：支持分类管理、下载、重新向量化、搜索和统计信息展示。
+- **检索质量评测**：提供 60 条人工标注 Query 的 A/B 评测集，比较固定参数与 Query Rewrite + 动态召回策略，记录检索指标和延迟；真实模型评测需显式启用，详见 [RAG 检索质量评测](docs/RAG_RETRIEVAL_EVALUATION.md)。
 
 ### 多模型与系统设置模块
 
@@ -131,11 +145,13 @@ AI Interview Platform 是一个集成了简历分析、模拟面试（文字 + �
 │   │       ├── interviewschedule/    # 面试安排模块
 │   │       ├── knowledgebase/        # 知识库模块
 │   │       ├── llmprovider/          # 多模型 Provider 与语音配置
+│   │       ├── questionbank/         # 岗位题库、专项组卷、详情缓存
 │   │       ├── resume/               # 简历模块
 │   │       └── voiceinterview/       # 语音面试模块
 │   └── src/main/resources/
 │       ├── application.yml           # 应用配置
 │       ├── prompts/                  # AI 提示词模板（StringTemplate）
+│       ├── questionbank/             # 题库种子数据
 │       ├── scripts/                  # Redis Lua 脚本
 │       ├── skills/                   # 面试 Skill 定义和参考题库
 │       └── voice-interview-opening.yml # 语音面试开场白配置
@@ -151,6 +167,8 @@ AI Interview Platform 是一个集成了简历分析、模拟面试（文字 + �
 │   ├── package.json
 │   └── vite.config.ts
 │
+├── docs/                             # 功能、评测及压测说明
+├── scripts/load-test/                # wrk 压测脚本
 ├── docker-compose.yml                # 完整部署：前端 + 后端 + PostgreSQL + Redis + MinIO
 ├── docker-compose.dev.yml            # 本地开发依赖：PostgreSQL + Redis + RustFS
 ├── .env.example                      # 环境变量示例
@@ -213,11 +231,13 @@ docker compose -f docker-compose.dev.yml down -v
 
 | 服务         | 地址             | 账号            | 密码            |
 | ------------ | ---------------- | --------------- | --------------- |
-| PostgreSQL   | `localhost:5432` | `postgres`      | `123456`        |
+| PostgreSQL   | `localhost:5433` | `postgres`      | `123456`        |
 | Redis        | `localhost:6379` | -               | -               |
 | RustFS 控制台 | `localhost:9001` | `rustfsadmin`   | `rustfsadmin`   |
 
 > **注意**：首次启动后需浏览器访问 [http://localhost:9001](http://localhost:9001) 登录 RustFS 控制台，手动创建名为 `interview-guide` 的 Bucket。使用 `docker-compose.dev.yml` + `:app:bootRun` 时，请确保 `.env` 中的 `APP_STORAGE_ACCESS_KEY` / `APP_STORAGE_SECRET_KEY` 与 RustFS 账号一致，例如都设为 `rustfsadmin`。如果本地已有 MinIO 或其他 S3 兼容存储，也可以直接使用，在 `.env` 中修改 `APP_STORAGE_*` 配置即可。
+
+使用上述开发依赖时，请将 `.env` 中的 `POSTGRES_PORT` 设为 `5433`、`POSTGRES_PASSWORD` 设为 `123456`，与 `docker-compose.dev.yml` 保持一致。完整部署的 `docker-compose.yml` 仍使用 5432 端口。
 
 ### 3. 启动应用
 
@@ -239,6 +259,38 @@ pnpm dev
 ```
 
 前端服务启动于 `http://localhost:5173`
+
+### 4. 导入题库并开始专项练习
+
+在项目根目录执行一次带导入参数的启动命令（已运行的后端需先停止）：
+
+```bash
+./gradlew :app:bootRun --args="--app.question-bank.import-file=classpath:questionbank/seed.json"
+```
+
+Windows PowerShell 使用 `./gradlew.bat`。后续正常启动无需保留导入参数。
+打开前端 `/question-bank`，选择 Java 后端、知识点和中级难度，即可查看题目或创建练习。
+首批种子共 20 道题，每个子知识点 5 道；抽题数量不能超过所选范围内的可用题量。
+
+## 验证与文档
+
+以下命令均从仓库根目录执行：
+
+```bash
+# 题库测试（Mockito/H2）；未配置专用环境变量时跳过真实 Redis 测试
+./gradlew :app:test --tests '*questionbank*'
+
+# RAG 数据集校验；真实模型 A/B 测试默认跳过
+./gradlew :app:test --tests '*RagRetrievalQualityEvaluationTest'
+
+# 前端类型检查与生产构建
+npm --prefix frontend run build
+```
+
+- [文档索引](docs/README.md)
+- [岗位题库与专项练习：导入、接口与缓存](docs/QUESTION_BANK.md)
+- [RAG 检索质量 A/B 评测：数据集、结果与运行方式](docs/RAG_RETRIEVAL_EVALUATION.md)
+- [限流压测：wrk 脚本与统计口径](docs/LOAD_TESTING.md)
 
 ## Docker 快速部署
 

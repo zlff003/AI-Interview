@@ -17,6 +17,10 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import interview.guide.modules.questionbank.model.QuestionBankDTO.Snapshot;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 文字面试答案评估服务
@@ -30,10 +34,12 @@ public class AnswerEvaluationService {
     private final UnifiedEvaluationService unifiedEvaluationService;
     private final InterviewPersistenceService persistenceService;
     private final InterviewSkillService skillService;
+    private final ObjectMapper objectMapper;
 
     public AnswerEvaluationService(UnifiedEvaluationService unifiedEvaluationService,
                                    InterviewPersistenceService persistenceService,
-                                   InterviewSkillService skillService) {
+                                   InterviewSkillService skillService, ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
         this.unifiedEvaluationService = unifiedEvaluationService;
         this.persistenceService = persistenceService;
         this.skillService = skillService;
@@ -52,16 +58,43 @@ public class AnswerEvaluationService {
                 .map(q -> new QaRecord(q.questionIndex(), q.question(), q.category(), q.userAnswer()))
                 .toList();
 
-            String referenceContext = skillService.buildEvaluationReferenceSectionSafe(
-                persistenceService.findBySessionId(sessionId)
-                    .map(s -> s.getSkillId())
-                    .orElse(null)
-            );
-
-            // 调用通用评估服务
-            EvaluationReport report = unifiedEvaluationService.evaluate(
-                chatClient, sessionId, qaRecords, resumeText, referenceContext
-            );
+            var session = persistenceService.findBySessionId(sessionId).orElse(null);
+            EvaluationReport report;
+            if (session != null && "QUESTION_BANK".equals(session.getQuestionSource())) {
+                if (session.getQuestionBankSnapshotJson() == null) {
+                    throw new BusinessException(ErrorCode.INTERVIEW_EVALUATION_FAILED,
+                        "专项练习评分快照缺失");
+                }
+                List<Snapshot> snapshots = objectMapper.readValue(
+                    session.getQuestionBankSnapshotJson(), new TypeReference<>() {});
+                var byIndex = snapshots.stream().collect(Collectors.toMap(
+                    Snapshot::questionIndex, snapshot -> snapshot));
+                if (snapshots.size() != questions.size()
+                    || questions.stream().anyMatch(q -> !byIndex.containsKey(q.questionIndex()))) {
+                    throw new BusinessException(ErrorCode.INTERVIEW_EVALUATION_FAILED,
+                        "专项练习评分快照不完整");
+                }
+                var references = snapshots.stream().collect(Collectors.toMap(
+                    Snapshot::questionIndex, snapshot -> "题号 questionIndex="
+                        + snapshot.questionIndex() + "\n参考答案：" + snapshot.referenceAnswer()
+                        + "\n评分要点：" + snapshot.scoringPoints()));
+                report = unifiedEvaluationService.evaluateWithReferences(
+                    chatClient, sessionId, qaRecords, references);
+                // Historical reports retain the exact reference answers captured at creation.
+                var frozenAnswers = questions.stream().map(q -> {
+                    var snapshot = byIndex.get(q.questionIndex());
+                    return new EvaluationReport.ReferenceAnswer(q.questionIndex(), q.question(),
+                        snapshot.referenceAnswer(), List.of(snapshot.scoringPoints()));
+                }).toList();
+                report = new EvaluationReport(report.sessionId(), report.totalQuestions(),
+                    report.overallScore(), report.categoryScores(), report.questionDetails(),
+                    report.overallFeedback(), report.strengths(), report.improvements(), frozenAnswers);
+            } else {
+                String referenceContext = skillService.buildEvaluationReferenceSectionSafe(
+                    session == null ? null : session.getSkillId());
+                report = unifiedEvaluationService.evaluate(
+                    chatClient, sessionId, qaRecords, resumeText, referenceContext);
+            }
 
             // 转为文字面试专用 DTO
             return toInterviewReportDTO(report);

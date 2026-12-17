@@ -18,6 +18,19 @@ import java.util.List;
     @Index(name = "idx_interview_session_skill_created", columnList = "skillId,createdAt")
 })
 public class InterviewSessionEntity {
+  @Column(length = 20)
+  private String questionSource;
+  @Column(columnDefinition = "TEXT")
+  private String questionBankSnapshotJson;
+  public String getQuestionSource() {
+    return questionSource == null ? "AI" : questionSource;
+  }
+  public void setQuestionSource(String source) { this.questionSource = source; }
+  public String getQuestionBankSnapshotJson() { return questionBankSnapshotJson; }
+  public void setQuestionBankSnapshotJson(String snapshot) {
+    this.questionBankSnapshotJson = snapshot;
+  }
+
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -8,6 +8,8 @@ import type { CategoryDTO } from './api/skill';
 import { Loader2 } from 'lucide-react';
 import { ROUTES } from './constants/routes';
 
+const QuestionBankPage = lazy(() => import('./pages/QuestionBankPage'));
+
 // Lazy load components
 const UploadPage = lazy(() => import('./pages/UploadPage'));
 const HistoryList = lazy(() => import('./pages/HistoryPage'));
@@ -155,7 +157,8 @@ function InterviewWrapper() {
     <Interview
       resumeText={resumeText}
       resumeId={effectiveResumeId}
-      sessionIdToResume={entryState.sessionIdToResume}
+      sessionIdToResume={new URLSearchParams(location.search).get('sessionId')
+        ?? entryState.sessionIdToResume}
       initialConfig={entryState.interviewConfig}
       onBack={handleBack}
       onInterviewComplete={handleInterviewComplete}
@@ -182,6 +185,7 @@ function App() {
             <Route path="history/:resumeId" element={<ResumeDetailWrapper />} />
 
             {/* 面试中心 */}
+            <Route path="question-bank" element={<QuestionBankPage />} />
             <Route path="interview-hub" element={<InterviewHubPage />} />
 
             {/* 面试记录列表 */}

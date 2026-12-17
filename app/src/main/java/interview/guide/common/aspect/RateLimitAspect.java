@@ -40,6 +40,9 @@ public class RateLimitAspect {
     private String luaScriptSha;
     private RScript rScript;
 
+    /**
+     * Lua 脚本缓存
+     */
     static {
         try {
             ClassPathResource resource = new ClassPathResource("scripts/rate_limit_single.lua");
@@ -48,6 +51,7 @@ public class RateLimitAspect {
             throw new IllegalStateException("加载限流 Lua 脚本失败", e);
         }
     }
+
 
     @jakarta.annotation.PostConstruct
     public void init() {
@@ -71,16 +75,23 @@ public class RateLimitAspect {
         String className = method.getDeclaringClass().getSimpleName();
         String methodName = method.getName();
 
+        // 获取方法上所有的 @RateLimit 注解（包括 @Repeatable 容器中的）
         RateLimit[] rules = method.getAnnotationsByType(RateLimit.class);
         long nowMs = System.currentTimeMillis();
         String requestId = UUID.randomUUID().toString();
 
+        // 逐条检查每条限流规则，任意一条被拒绝即短路返回
         for (RateLimit rule : rules) {
+            // 1. 计算时间窗口（毫秒）
             long intervalMs = calculateIntervalMs(rule.interval(), rule.timeUnit());
+
+            // 2. 根据配置维度生成单个 Redis Key
             String key = generateKey(className, methodName, rule.dimension());
 
+            // 3. 调用单 key Lua 脚本执行原子限流
             Long result = executeRateLimitScript(key, nowMs, requestId, intervalMs, rule.count());
 
+            // 4. 被拒绝则短路，直接执行降级/抛异常
             if (result == null || result == 0) {
                 return handleRateLimitExceeded(joinPoint, rule, key);
             }
@@ -162,10 +173,14 @@ public class RateLimitAspect {
         };
     }
 
+    /**
+     * 处理限流超出情况
+     */
     private Object handleRateLimitExceeded(ProceedingJoinPoint joinPoint, RateLimit rateLimit, String key)
             throws Throwable {
         String methodName = joinPoint.getSignature().getName();
 
+        // 如果配置了降级方法，则调用降级方法
         if (rateLimit.fallback() != null && !rateLimit.fallback().isEmpty()) {
             try {
                 Method fallbackMethod = findFallbackMethod(joinPoint, rateLimit.fallback());
