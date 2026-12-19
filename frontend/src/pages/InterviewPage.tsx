@@ -20,6 +20,7 @@ interface InterviewProps {
   resumeText: string;
   resumeId?: number;
   sessionIdToResume?: string;
+  createdSession?: InterviewSession;
   initialConfig?: {
     questionCount?: number;
     llmProvider?: string;
@@ -36,6 +37,7 @@ export default function Interview({
   resumeText,
   resumeId,
   sessionIdToResume,
+  createdSession,
   initialConfig,
   onBack,
   onInterviewComplete,
@@ -61,7 +63,9 @@ export default function Interview({
   useEffect(() => {
     if (!startedRef.current) {
       startedRef.current = true;
-      if (sessionIdToResume) {
+      if (createdSession && createdSession.sessionId === sessionIdToResume) {
+        initSession(createdSession);
+      } else if (sessionIdToResume) {
         resumeExistingSession(sessionIdToResume);
       } else {
         startInterview();
@@ -221,7 +225,7 @@ export default function Interview({
           <p className="text-red-500 dark:text-red-400 mb-4">{error}</p>
           <div className="flex gap-3 justify-center">
             <button
-              onClick={startInterview}
+              onClick={() => sessionIdToResume ? resumeExistingSession(sessionIdToResume) : startInterview()}
               className="px-5 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600"
             >
               重试

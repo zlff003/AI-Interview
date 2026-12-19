@@ -1,10 +1,11 @@
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType, useOutletContext, useParams } from 'react-router-dom';
 import Layout from './components/Layout';
 import { useEffect, useState, Suspense, lazy } from 'react';
 import { historyApi, type InterviewDetail } from './api/history';
 import type { UploadKnowledgeBaseResponse } from './api/knowledgebase';
 import type { Difficulty } from './components/UnifiedInterviewModal';
 import type { CategoryDTO } from './api/skill';
+import type { InterviewSession } from './types/interview';
 import { Loader2 } from 'lucide-react';
 import { ROUTES } from './constants/routes';
 
@@ -84,6 +85,7 @@ function ResumeDetailWrapper() {
 }
 
 interface InterviewEntryState {
+  createdSession?: InterviewSession;
   resumeId?: number;
   resumeText?: string;
   sessionIdToResume?: string;
@@ -102,7 +104,10 @@ function InterviewWrapper() {
   const { resumeId } = useParams<{ resumeId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const navigationType = useNavigationType();
   const entryState = (location.state as InterviewEntryState | undefined) ?? {};
+  const sessionId = new URLSearchParams(location.search).get('sessionId')
+    ?? entryState.sessionIdToResume;
   const [resumeText, setResumeText] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const effectiveResumeId = resumeId ? parseInt(resumeId, 10) : entryState.resumeId;
@@ -155,10 +160,11 @@ function InterviewWrapper() {
 
   return (
     <Interview
+      key={sessionId}
       resumeText={resumeText}
       resumeId={effectiveResumeId}
-      sessionIdToResume={new URLSearchParams(location.search).get('sessionId')
-        ?? entryState.sessionIdToResume}
+      sessionIdToResume={sessionId}
+      createdSession={navigationType === 'PUSH' ? entryState.createdSession : undefined}
       initialConfig={entryState.interviewConfig}
       onBack={handleBack}
       onInterviewComplete={handleInterviewComplete}

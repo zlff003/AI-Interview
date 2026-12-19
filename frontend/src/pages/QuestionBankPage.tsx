@@ -63,7 +63,9 @@ export default function QuestionBankPage() {
       const session = await interviewApi.createSession({
         questionSource: 'QUESTION_BANK', skillId: role, topicId, difficulty, questionCount: count,
       });
-      navigate(`/interview?sessionId=${encodeURIComponent(session.sessionId)}`);
+      navigate(`/interview?sessionId=${encodeURIComponent(session.sessionId)}`, {
+        state: { createdSession: session },
+      });
     } catch (e) { setError(message(e)); }
     finally { startLock.current = false; setStarting(false); }
   };
